@@ -81,6 +81,7 @@ const inputSettingsThreshold = document.getElementById('settings-threshold');
 const inputSettingsCharge = document.getElementById('settings-charge');
 const inputSettingsCodFee = document.getElementById('settings-cod-fee');
 const inputSettingsCod = document.getElementById('settings-cod');
+const inputSettingsUpi = document.getElementById('settings-upi');
 
 const inputId = document.getElementById('product-id');
 const inputTitle = document.getElementById('title');
