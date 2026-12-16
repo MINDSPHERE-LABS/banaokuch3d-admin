@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Banaokuch3D — Product Management Console</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Announcement / Status Bar -->
+  <div class="status-bar">
+    <div class="status-indicator">
+      <span class="status-dot green"></span>
+      <span id="api-status-text">Connecting to production API...</span>
+    </div>
+    <div class="status-actions" style="display: flex; align-items: center; gap: 8px;">
+      <span id="top-live-visitors-pill" style="font-size: 11px; font-weight: 800; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 2px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px;">
+        <span style="width: 7px; height: 7px; background-color: #10b981; border-radius: 50%; box-shadow: 0 0 6px #10b981;"></span>
+        <span id="top-live-visitors-count">0</span> Live Browsing
+      </span>
+      <span class="currency-badge">INR (₹) Mode</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <img src="logo.png" alt="Banaokuch3D" style="height: 22px; width: auto; object-fit: contain;" />
+      </div>
+      <span class="badge">Console</span>
+    </div>
+    <div id="admin-user-header" class="hidden" style="display: flex; align-items: center; gap: 12px;">
+      <span id="admin-user-name" style="font-size: 11px; font-weight: 700; color: var(--text-main);">Admin</span>
+      <button id="btn-admin-logout" class="btn-secondary" style="padding: 6px 12px; font-size: 11px;">
+        Log Out
+      </button>
+    </div>
+  </header>
+
+  <!-- Admin Login Screen Guard Overlay -->
+  <div id="admin-login-modal" class="admin-login-modal">
+    <div class="admin-login-card">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px;">
+        <img src="logo.png" alt="Banaokuch3D" style="height: 48px; width: auto; object-fit: contain;" />
+      </div>
+
+      <h2 style="font-family: var(--display); font-size: 18px; font-weight: 800; color: #111111; margin-bottom: 4px; text-align: center;">Admin Portal Login</h2>
+      <p style="font-size: 11.5px; color: #666666; margin-bottom: 20px; line-height: 1.4; text-align: center;">
+        Enter your store admin credentials stored in MongoDB to access management controls.
+      </p>
+
+      <form id="admin-login-form" style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="text-align: left;">
+          <label for="admin-login-id" style="font-size: 11px; font-weight: 700; color: #333333; display: block; margin-bottom: 4px;">Admin Email or Mobile *</label>
+          <input type="text" id="admin-login-id" required placeholder="admin@banaokuch3d.com" style="width: 100%; padding: 10px 12px; font-size: 12px; border: 1px solid #cccccc; border-radius: 8px;">
+        </div>
+
+        <div style="text-align: left;">
+          <label for="admin-password" style="font-size: 11px; font-weight: 700; color: #333333; display: block; margin-bottom: 4px;">Password *</label>
+          <input type="password" id="admin-password" required placeholder="••••••••••••" style="width: 100%; padding: 10px 12px; font-size: 12px; border: 1px solid #cccccc; border-radius: 8px;">
+        </div>
+
+        <div id="admin-login-error" style="display: none; font-size: 11px; color: #dc2626; background: #fee2e2; padding: 8px 12px; border-radius: 6px; font-weight: 600; text-align: left;"></div>
+
+        <button type="submit" id="btn-admin-login" class="btn-primary" style="width: 100%; justify-content: center; height: 42px; font-size: 13px; margin-top: 6px;">
+          Log In to Admin Console
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <main class="container">
+    
+    <!-- Toast Message Area -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Console Tab Selector -->
+    <div class="console-tabs">
+      <button id="tab-btn-products" class="tab-btn active">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+        Products & Configurations
+      </button>
+      <button id="tab-btn-orders" class="tab-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+        Orders Management
+      </button>
+      <button id="tab-btn-analytics" class="tab-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        Analytics & Customers
+      </button>
+      <button id="tab-btn-reviews" class="tab-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        Customer Reviews
+      </button>
+    </div>
+
+    <!-- Products Tab Section -->
+    <div id="products-tab-section">
+      <!-- Store Settings Section -->
+      <div class="settings-card">
+      <div class="settings-card-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <h3>Global Store Configurations</h3>
+        </div>
+      </div>
+      <form id="settings-form" class="settings-form-row">
+        <div class="settings-form-group">
+          <label for="settings-threshold">Free Delivery Threshold (₹)</label>
+          <input type="number" id="settings-threshold" required min="0" placeholder="e.g. 999">
+        </div>
+        <div class="settings-form-group">
+          <label for="settings-charge">Standard Delivery Charge (₹)</label>
+          <input type="number" id="settings-charge" required min="0" placeholder="e.g. 70">
+        </div>
+        <div class="settings-form-group">
+          <label for="settings-cod-fee">COD Convenience Fee (₹)</label>
+          <input type="number" id="settings-cod-fee" required min="0" placeholder="e.g. 40" value="40">
+        </div>
+        <div class="settings-toggle-group">
+          <label class="switch">
+            <input type="checkbox" id="settings-cod">
+            <span class="slider"></span>
+          </label>
+          <span style="font-size: 11px; font-weight: 700; color: #333333; user-select: none;">Enable Cash on Delivery (COD)</span>
+        </div>
+        <div style="align-self: flex-end;">
+          <button type="submit" class="btn-primary" style="height: 38px; padding: 0 24px; white-space: nowrap;">
+            Save Configurations
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Products Catalog Section Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; margin-top: 32px; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h3 style="font-family: var(--display); font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-main); margin: 0;">
+          Products Catalog (Category-Wise)
+        </h3>
+        <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Filter and manage items grouped by product category</span>
+      </div>
+      <button id="btn-add-product" class="btn-primary" style="height: 38px; padding: 0 20px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 6px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Add New Product
+      </button>
+    </div>
+
+    <!-- Product Search Bar by SKU / Name -->
+    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap;">
+      <div style="position: relative; flex: 1; min-width: 280px; max-width: 520px;">
+        <svg style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input 
+          type="text" 
+          id="product-search" 
+          placeholder="🔍 Search products by SKU (e.g. BK3D-001), Name, or Category..." 
+          style="width: 100%; padding: 10px 36px 10px 38px; font-size: 12.5px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-main); font-weight: 600; outline: none; box-sizing: border-box;"
+        >
+        <button id="btn-clear-product-search" type="button" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: none; background: none; border: none; font-size: 14px; color: var(--text-muted); cursor: pointer; padding: 2px 6px;">✕</button>
+      </div>
+      <div id="product-search-count" style="font-size: 11px; font-weight: 700; color: var(--text-muted);"></div>
+    </div>
+
+    <!-- Category Filter Bar -->
+    <div id="admin-category-filter-bar" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 24px; scrollbar-width: thin;"></div>
+
+    <!-- Product Grid View -->
+    <div id="products-view" class="products-category-wrapper">
+      <!-- Injected dynamically by app.js -->
+    </div>
+
+    </div> <!-- Close products-tab-section -->
+
+    <!-- Orders Tab Section -->
+    <div id="orders-tab-section" class="hidden">
+      <div class="orders-card">
+        <div class="orders-card-header">
+          <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+              <h3>User Orders Management</h3>
+              <span style="font-size: 9px; font-weight: 800; background-color: #d1fae5; color: #047857; padding: 2px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; margin-left: 4px;">
+                <span style="width: 6px; height: 6px; background-color: #10b981; border-radius: 50%; display: inline-block;"></span>
+                LIVE AUTO-SYNC
+              </span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <div class="search-box">
+                <input type="text" id="order-search" placeholder="Search by Order ID, Customer Name, or Phone...">
+              </div>
+              <select id="filter-prepared-status" style="padding: 7px 12px; font-size: 11px; font-weight: 700; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); cursor: pointer; color: var(--text-main);">
+                <option value="all">All Orders</option>
+                <option value="unprepared">⚠️ Pending Placing (Unprepared)</option>
+                <option value="prepared">✅ Prepared / Placed (Don't Touch)</option>
+              </select>
+              <button id="btn-export-excel" type="button" style="padding: 8px 14px; font-size: 11px; font-weight: 800; background: #10b981; border: none; border-radius: 8px; color: #ffffff; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>📥 Export Orders (Excel / CSV)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="orders-table-wrapper">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th style="width: 75px; text-align: center;" title="Check to mark order placed / prepared (Don't Touch)">Prepared</th>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th style="min-width: 130px;">SKU Code(s)</th>
+                <th>Ordered Items</th>
+                <th style="min-width: 140px;">Offers Applied</th>
+                <th>Mobile</th>
+                <th>Address</th>
+                <th>Payment Method</th>
+                <th>Payment Status</th>
+                <th class="text-right">Total Amount</th>
+                <th>Tracking & Order Status</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="orders-list-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics & Customers Tab Section -->
+    <div id="analytics-tab-section" class="hidden">
+      <!-- Section 1: Financial & User Overview Grid -->
+      <div class="analytics-metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          </div>
+          <div class="metric-content">
+            <span class="metric-label">THIS MONTH EARNINGS</span>
+            <h3 id="stat-monthly-revenue" class="metric-value">₹0</h3>
+            <span class="metric-subtext">Current Month Revenue</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+          </div>
+          <div class="metric-content">
+            <span class="metric-label">FINANCIAL YEAR (FY)</span>
+            <h3 id="stat-fy-revenue" class="metric-value">₹0</h3>
+            <span id="stat-fy-label" class="metric-subtext">FY 2026-2027 Revenue</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon purple">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </div>
+          <div class="metric-content">
+            <span class="metric-label">TOTAL REGISTERED USERS</span>
+            <h3 id="stat-total-users" class="metric-value">0</h3>
+            <span class="metric-subtext">Customer Base</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+          </div>
+          <div class="metric-content">
+            <span class="metric-label">TOTAL STORE ORDERS</span>
+            <h3 id="stat-total-orders" class="metric-value">0</h3>
+            <span class="metric-subtext">Total Processed Orders</span>
+          </div>
+        </div>
+
+        <!-- 5th Metric: Real-Time Live Browsing Visitors -->
+        <div class="metric-card" style="border: 1.5px solid #10b981; background: linear-gradient(135deg, rgba(16,185,129,0.06), rgba(16,185,129,0.01));">
+          <div class="metric-icon" style="background: #d1fae5; color: #059669; position: relative;">
+            <span style="position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981;"></span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </div>
+          <div class="metric-content">
+            <span class="metric-label" style="display: flex; align-items: center; gap: 6px; color: #047857;">
+              LIVE BROWSING NOW
+              <span style="display: inline-block; width: 6px; height: 6px; background-color: #10b981; border-radius: 50%;"></span>
+            </span>
+            <h3 id="stat-live-visitors" class="metric-value" style="color: #059669;">0</h3>
+            <span id="stat-live-visitors-subtext" class="metric-subtext">Active Storefront Visitors</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Financial Graph Grid -->
+      <div class="analytics-card" style="margin-top: 20px;">
+        <div class="analytics-card-header">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <h3>Monthly Financial Revenue Chart (₹ INR)</h3>
+            <span style="font-size: 9px; font-weight: 800; background-color: #d1fae5; color: #047857; padding: 2px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px;">
+              <span style="width: 6px; height: 6px; background-color: #10b981; border-radius: 50%; display: inline-block;"></span>
+              LIVE AUTO-SYNC
+            </span>
+          </div>
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">Real-time Earnings Growth (Paid Orders Only)</span>
+        </div>
+        <div id="revenue-chart-container" class="chart-container">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Section 3: Registered Users List Table -->
+      <div class="analytics-card" style="margin-top: 24px;">
+        <div class="analytics-card-header">
+          <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--primary);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <h3>Registered Customer Directory</h3>
+              <span style="font-size: 9px; font-weight: 800; background-color: #d1fae5; color: #047857; padding: 2px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; margin-left: 4px;">
+                <span style="width: 6px; height: 6px; background-color: #10b981; border-radius: 50%; display: inline-block;"></span>
+                LIVE AUTO-SYNC
+              </span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <div class="search-box">
+                <input type="text" id="user-search" placeholder="Search by User ID, Mobile, or Email...">
+              </div>
+              <button id="btn-export-customers" type="button" style="padding: 8px 14px; font-size: 11px; font-weight: 800; background: #0f172a; border: none; border-radius: 8px; color: #ffffff; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>📥 Export Customers (.csv)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="orders-table-wrapper">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Customer Name</th>
+                <th>Mobile Number</th>
+                <th>Gmail / Email ID</th>
+                <th>Role</th>
+                <th>Joined Date</th>
+                <th class="text-right">Total Orders</th>
+              </tr>
+            </thead>
+            <tbody id="users-list-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews Management Tab Section -->
+    <div id="reviews-tab-section" class="hidden">
+      <div style="display: grid; grid-template-columns: minmax(290px, 370px) 1fr; gap: 20px; align-items: start;">
+        <!-- Add DM Review Form -->
+        <div class="table-container" style="padding: 20px;">
+          <h3 style="margin: 0 0 4px 0; font-size: 16px; font-weight: 800; color: #0f172a;">Add DM Feedback Review</h3>
+          <p style="margin: 0 0 16px 0; font-size: 12px; color: #64748b;">Upload customer DM screenshots or setup photos to show on the homepage scrolling cards.</p>
+
+          <form id="review-create-form" style="display: flex; flex-direction: column; gap: 12px;">
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase;">DM Screenshot / Setup Photo (1:1 Card) *</label>
+              <input type="file" id="review-image-file" accept="image/*" style="width: 100%; font-size: 12px; padding: 8px; border: 1px dashed #94a3b8; border-radius: 8px; background: #f8fafc; cursor: pointer;" />
+              <div id="review-upload-status" style="font-size: 11px; color: #64748b; margin-top: 4px;">Upload customer DM screenshot or setup photo</div>
+              <input type="text" id="review-image-url" placeholder="Or paste image URL (auto-filled after upload)" style="width: 100%; margin-top: 6px; padding: 8px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;" />
+              <div id="review-image-preview-wrap" style="display: none; margin-top: 8px; width: 120px; height: 120px; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; background: #09090b;">
+                <img id="review-image-preview" src="" alt="DM Preview" style="width: 100%; height: 100%; object-fit: cover;" />
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase;">Customer Name *</label>
+                <input type="text" id="review-name" required placeholder="e.g. Rohan Sharma" style="width: 100%; padding: 8px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;" />
+              </div>
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase;">City / Location</label>
+                <input type="text" id="review-location" placeholder="e.g. Bengaluru" style="width: 100%; padding: 8px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;" />
+              </div>
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase;">Product Ordered *</label>
+              <input type="text" id="review-product" required placeholder="e.g. Marvel 3D Logo Plaque" style="width: 100%; padding: 8px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;" />
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase;">Card Badge</label>
+                <input type="text" id="review-badge" value="Verified DM" placeholder="Verified DM / Light Lamp" style="width: 100%; padding: 8px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;" />
+              </div>
+              <div>
+                <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase;">Star Rating</label>
+                <select id="review-rating" style="width: 100%; padding: 8px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;">
+                  <option value="5" selected>5 Stars</option>
+                  <option value="4">4 Stars</option>
+                  <option value="3">3 Stars</option>
+                  <option value="2">2 Stars</option>
+                  <option value="1">1 Star</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase;">Short DM Feedback Quote *</label>
+              <textarea id="review-short-text" rows="3" required placeholder="e.g. Solid 3D weight, looks awesome on my desk setup!" style="width: 100%; padding: 8px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px; resize: vertical; box-sizing: border-box;"></textarea>
+            </div>
+
+            <button type="submit" id="btn-submit-review" class="btn-primary" style="width: 100%; justify-content: center;">
+              Publish Review to Storefront
+            </button>
+          </form>
+        </div>
+
+        <!-- Published Reviews List -->
+        <div class="table-container" style="padding: 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a;">Live Customer Reviews</h3>
+              <span id="reviews-count-badge" style="background: #f1f5f9; color: #0f172a; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;">0 Reviews</span>
+            </div>
+            <button type="button" id="btn-refresh-reviews" class="btn-secondary" style="padding: 6px 12px; font-size: 12px;">
+              Refresh
+            </button>
+          </div>
+          <div id="reviews-list-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px;">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Overlay for Add/Edit Form -->
+    <div id="form-drawer" class="drawer hidden">
+      <div class="drawer-backdrop" id="drawer-close-backdrop"></div>
+      <div class="drawer-content">
+        <div class="drawer-header">
+          <h2 id="drawer-title">Add New Product</h2>
+          <button id="btn-close-drawer" class="btn-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <form id="product-form" class="drawer-form-container">
+          <div class="drawer-body">
+            <input type="hidden" id="product-id">
+
+          <!-- Section 1: Basic Information (3-Column Grid) -->
+          <div class="form-section">
+            <h3>Product Information & Operations</h3>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="title">Product Name *</label>
+                <input type="text" id="title" required placeholder="e.g. Porsche 911 3D Wall Logo">
+              </div>
+              <div class="form-group">
+                <label for="slug">URL Slug *</label>
+                <input type="text" id="slug" required placeholder="e.g. porsche-911-3d-wall-logo">
+              </div>
+              <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                  <label for="SKU" style="margin-bottom: 0;">SKU Code *</label>
+                  <span id="sku-auto-hint" style="font-size: 10px; font-weight: 700; color: #0284c7; background: #e0f2fe; padding: 1px 6px; border-radius: 4px;">⚡ Auto-Incremented</span>
+                </div>
+                <input type="text" id="SKU" required placeholder="e.g. BK3D-001">
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="category">Category *</label>
+                <select id="category" required style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 13px; font-weight: 600;">
+                  <optgroup label="── Featured Collections ──">
+                    <option value="Light Lamp">Light Lamp (Ambient Lamps)</option>
+                    <option value="Special Edition">Special Edition (Collector's Edition)</option>
+                    <option value="Anime">Anime (Anime Editions)</option>
+                  </optgroup>
+                  <optgroup label="── 3D Wall Logos ──">
+                    <option value="Gaming & Esports Logos">Gaming & Esports Logos</option>
+                    <option value="Supercar & Auto Logos">Supercar & Auto Logos</option>
+                    <option value="Anime & Pop Culture Logos">Anime & Pop Culture Logos</option>
+                    <option value="Superhero 3D Logos">Superhero 3D Logos</option>
+                    <option value="Tech & Brand Logos">Tech & Brand Logos</option>
+                    <option value="Sports & Gym Logos">Sports & Gym Logos</option>
+                    <option value="Devotional 3D Logos">Devotional 3D Logos</option>
+                  </optgroup>
+                  <optgroup label="── Desk & Signage ──">
+                    <option value="Desk Stand 3D Logos">Desk Stand 3D Logos</option>
+                    <option value="3D Nameplates & Signage">3D Nameplates & Signage</option>
+                    <option value="LED Backlit 3D Logos">LED Backlit 3D Logos</option>
+                    <option value="Wall Logo Sets">Wall Logo Sets</option>
+                  </optgroup>
+                  <optgroup label="── Custom & Merch ──">
+                    <option value="Custom 3D Logo Upload">Custom 3D Logo Upload</option>
+                    <option value="3D Keychains & Badges">3D Keychains & Badges</option>
+                    <option value="Customization">Customization</option>
+                  </optgroup>
+                  <option value="__NEW__">➕ Create New Category...</option>
+                </select>
+                <div id="new_category_container" style="display: none; margin-top: 8px;">
+                  <input type="text" id="new_category_input" placeholder="Type new category name">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="stock">Initial Stock *</label>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <input type="number" id="stock" required min="0" value="10" placeholder="e.g. 15" style="flex: 1;">
+                  <button type="button" id="btn-out-of-stock" class="btn-secondary" style="padding: 10px; font-size: 10px; height: 100%; white-space: nowrap; border: 1px solid var(--border-color); background: var(--bg-card); cursor: pointer; border-radius: 8px;">Set 0</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="production_time">Production Time & Rating *</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="production_time" required value="2-3 Days" placeholder="e.g. 2 Days" style="flex: 1;">
+                  <input type="number" id="rating" required min="0" max="5" step="0.1" value="5.0" placeholder="Rating" style="width: 75px;">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="price">Actual Price / MRP (₹ INR) *</label>
+                <input type="number" id="price" min="0" step="1" placeholder="e.g. 699 (Higher MRP)">
+              </div>
+              <div class="form-group">
+                <label for="discount_price">Discounted Price (₹ INR)</label>
+                <input type="number" id="discount_price" min="0" step="1" placeholder="e.g. 499 (Lower Selling Price)">
+              </div>
+              <div class="form-group">
+                <label for="offer_price">Offer / Low As Price (₹ INR)</label>
+                <input type="number" id="offer_price" min="0" step="1" placeholder="e.g. 449 (Get this as low as)">
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="dimensions">Size / Dimensions</label>
+                <input type="text" id="dimensions" placeholder="e.g. 24.5 x 2.6 x 10.3 cm">
+              </div>
+              <div class="form-group">
+                <label for="delivery_days">Delivery Days</label>
+                <input type="text" id="delivery_days" value="5-7 days" placeholder="e.g. 5-7 days">
+              </div>
+              <div class="form-group" style="justify-content: flex-end; gap: 6px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; background: var(--bg-body); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                  <input type="checkbox" id="pinned_to_top" style="width: 16px; height: 16px; accent-color: var(--primary);">
+                  <span style="font-size: 11px;">📌 Pin to Top</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; background: #fffbeb; padding: 8px 12px; border-radius: 8px; border: 1px solid #fde68a;">
+                  <input type="checkbox" id="best_seller" style="width: 16px; height: 16px; accent-color: #d97706;">
+                  <span style="font-size: 11px;">⭐ Best Seller Badge</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Additional Sizes & Dimensions Repeater (Optional) -->
+            <div id="size-variants-container" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; background: var(--bg-body); padding: 12px; border-radius: 10px; border: 1px solid var(--border-color);">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                <label style="font-size: 11px; font-weight: 800; color: var(--text-main); margin: 0;">
+                  📐 More Sizes &amp; Dimensions (Optional)
+                </label>
+                <button type="button" id="btn-add-size-variant" class="btn-secondary" style="padding: 6px 12px; font-size: 10px; font-weight: 700; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-color); background: #ffffff;">
+                  + Add Size / Dimension
+                </button>
+              </div>
+              <div id="size-variants-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
+            </div>
+          </div>
+
+          <!-- Section 3: Product Images & Videos Upload & Preview -->
+          <div class="form-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <h3 style="margin-bottom: 0;">Product Images &amp; Videos</h3>
+              <span id="target-r2-folder-badge" style="font-size: 11px; font-weight: 700; color: #0284c7; background: #e0f2fe; padding: 2px 8px; border-radius: 6px; font-family: monospace;">📁 Target: products/</span>
+            </div>
+            <div class="form-group">
+              <label for="thumbnail-file">Upload Images or Videos (JPG, PNG, WEBP, MP4, WEBM, MOV) *</label>
+              <input type="file" id="thumbnail-file" accept="image/*,video/*" multiple>
+              <input type="hidden" id="thumbnail">
+              <input type="hidden" id="gallery">
+              <div id="upload-status" style="font-size: 10px; color: var(--green); font-weight: 600; margin-top: 4px;"></div>
+              <div id="image-preview-container" class="image-preview-container"></div>
+            </div>
+          </div>
+
+          <!-- Section 4: 🔥 BEST VALUE PACKS OFFERS (3-Column Grid) -->
+          <div class="form-section" style="background: #fffbe3; padding: 14px; border-radius: 12px; border: 1px solid #fde047;">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 800; color: #854d0e; font-size: 13px; margin-bottom: 10px;">
+              <input type="checkbox" id="show_best_value_packs" checked style="width: 18px; height: 18px; accent-color: #d97706;">
+              <span>🔥 Enable BEST VALUE PACKS Offer Box on Product Page</span>
+            </label>
+
+            <div id="best-value-packs-custom-container" class="form-row-3">
+              <!-- Pack 1 Card -->
+              <div style="background: #ffffff; padding: 10px 12px; border-radius: 10px; border: 1px solid #fef08a; display: flex; flex-direction: column; gap: 6px;">
+                <span style="font-size: 11px; font-weight: 800; color: #854d0e; border-bottom: 1px solid #fef08a; padding-bottom: 4px;">Pack 1</span>
+                <div style="display: flex; gap: 6px;">
+                  <div style="flex: 1;">
+                    <label style="font-size: 9px; font-weight: 700; color: #713f12;">Buy Qty</label>
+                    <input type="number" id="best_value_pack_1_buy" min="1" placeholder="1" style="padding: 6px 8px; font-size: 11px;">
+                  </div>
+                  <div style="flex: 1;">
+                    <label style="font-size: 9px; font-weight: 700; color: #713f12;">Get FREE</label>
+                    <input type="number" id="best_value_pack_1_get" min="1" placeholder="2" style="padding: 6px 8px; font-size: 11px;">
+                  </div>
+                </div>
+                <div>
+                  <label style="font-size: 9px; font-weight: 700; color: #713f12;">Title Label</label>
+                  <input type="text" id="best_value_pack_1_title" placeholder="Buy 1 → Get 2 FREE" style="padding: 6px 8px; font-size: 11px;">
+                </div>
+                <div>
+                  <label style="font-size: 9px; font-weight: 700; color: #713f12;">Note Subtitle</label>
+                  <input type="text" id="best_value_pack_1_subtitle" placeholder="🛒 Add 3 logos" style="padding: 6px 8px; font-size: 11px;">
+                </div>
+              </div>
+
+              <!-- Pack 2 Card -->
+              <div style="background: #ffffff; padding: 10px 12px; border-radius: 10px; border: 1px solid #fef08a; display: flex; flex-direction: column; gap: 6px;">
+                <span style="font-size: 11px; font-weight: 800; color: #854d0e; border-bottom: 1px solid #fef08a; padding-bottom: 4px;">Pack 2</span>
+                <div style="display: flex; gap: 6px;">
+                  <div style="flex: 1;">
+                    <label style="font-size: 9px; font-weight: 700; color: #713f12;">Buy Qty</label>
+                    <input type="number" id="best_value_pack_2_buy" min="1" placeholder="2" style="padding: 6px 8px; font-size: 11px;">
+                  </div>
+                  <div style="flex: 1;">
+                    <label style="font-size: 9px; font-weight: 700; color: #713f12;">Get FREE</label>
+                    <input type="number" id="best_value_pack_2_get" min="1" placeholder="4" style="padding: 6px 8px; font-size: 11px;">
+                  </div>
+                </div>
+                <div>
+                  <label style="font-size: 9px; font-weight: 700; color: #713f12;">Title Label</label>
+                  <input type="text" id="best_value_pack_2_title" placeholder="Buy 2 → Get 4 FREE" style="padding: 6px 8px; font-size: 11px;">
+                </div>
+                <div>
+                  <label style="font-size: 9px; font-weight: 700; color: #713f12;">Note Subtitle</label>
+                  <input type="text" id="best_value_pack_2_subtitle" placeholder="🛒 Add 6 logos" style="padding: 6px 8px; font-size: 11px;">
+                </div>
+              </div>
+
+              <!-- Pack 3 Card (Best Value) -->
+              <div style="background: #ffffff; padding: 10px 12px; border-radius: 10px; border: 1px solid #fde047; display: flex; flex-direction: column; gap: 6px;">
+                <span style="font-size: 11px; font-weight: 800; color: #854d0e; border-bottom: 1px solid #fef08a; padding-bottom: 4px;">⭐ Pack 3 (Best Value)</span>
+                <div style="display: flex; gap: 6px;">
+                  <div style="flex: 1;">
+                    <label style="font-size: 9px; font-weight: 700; color: #713f12;">Buy Qty</label>
+                    <input type="number" id="best_value_pack_3_buy" min="1" placeholder="3" style="padding: 6px 8px; font-size: 11px;">
+                  </div>
+                  <div style="flex: 1;">
+                    <label style="font-size: 9px; font-weight: 700; color: #713f12;">Get FREE</label>
+                    <input type="number" id="best_value_pack_3_get" min="1" placeholder="9" style="padding: 6px 8px; font-size: 11px;">
+                  </div>
+                </div>
+                <div>
+                  <label style="font-size: 9px; font-weight: 700; color: #713f12;">Title Label</label>
+                  <input type="text" id="best_value_pack_3_title" placeholder="Buy 3 → Get 9 FREE" style="padding: 6px 8px; font-size: 11px;">
+                </div>
+                <div>
+                  <label style="font-size: 9px; font-weight: 700; color: #713f12;">Note Subtitle</label>
+                  <input type="text" id="best_value_pack_3_subtitle" placeholder="🛒 Add 12 logos" style="padding: 6px 8px; font-size: 11px;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 5: Custom Product Options (Custom 3D Logo Upload & Variants) -->
+          <div class="form-section" style="border: 1px solid #e2e8f0; padding: 16px; border-radius: 12px; background: #f8fafc;">
+            <h3 style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0f172a; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+              <span>🎨 Custom Options & Photo Uploads (Custom 3D Logo Options)</span>
+            </h3>
+            
+            <div class="form-group" style="margin-bottom: 8px;">
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; color: #0f172a; font-size: 12px;">
+                <input type="checkbox" id="has_custom_options" style="width: 18px; height: 18px; accent-color: #041e42;">
+                <span>Enable Custom Product Requirements (Logo Image Upload, Custom Size Variants)</span>
+              </label>
+            </div>
+
+            <div id="custom-options-expand" style="display: none; flex-direction: column; gap: 12px; padding-top: 10px; border-top: 1px solid #cbd5e1;">
+              
+              <!-- 📸 Photo Upload Toggle -->
+              <div class="form-group" style="background: #ffffff; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; color: #1e293b; font-size: 11px;">
+                  <input type="checkbox" id="allow_photo_upload" style="width: 16px; height: 16px; accent-color: #041e42;">
+                  <span>📸 Require Customer Logo Upload (PNG / SVG / JPG for Custom 3D Logo)</span>
+                </label>
+              </div>
+
+              <!-- 🔢 Quantity Toggle -->
+              <div class="form-group" style="background: #ffffff; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; color: #1e293b; font-size: 11px;">
+                  <input type="checkbox" id="allow_quantity" checked style="width: 16px; height: 16px; accent-color: #041e42;">
+                  <span>🔢 Show Quantity Selector on Product Page</span>
+                </label>
+              </div>
+
+              <!-- 🚫 Disable Cash on Delivery (COD) Toggle -->
+              <div class="form-group" style="background: #fff5f5; padding: 10px 12px; border-radius: 8px; border: 1px solid #fecaca;">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; color: #991b1b; font-size: 11px;">
+                  <input type="checkbox" id="disable_cod" style="width: 16px; height: 16px; accent-color: #dc2626;">
+                  <span>🚫 Disable Cash on Delivery (COD) for this item (Require Online Prepaid Payment)</span>
+                </label>
+              </div>
+
+            </div>
+          </div>
+
+          </div> <!-- End drawer-body scrollable container -->
+
+          <!-- Permanent Sticky Footer Actions -->
+          <div class="drawer-footer" style="padding: 16px 24px; border-top: 1px solid var(--border-color); background: #ffffff; display: flex; justify-content: flex-end; gap: 12px; z-index: 50;">
+            <button type="button" id="btn-cancel-form" class="btn-secondary" style="padding: 10px 20px; font-weight: 700; cursor: pointer;">Cancel</button>
+            <button type="submit" id="btn-submit-form" class="btn-primary" style="padding: 10px 28px; font-weight: 800; font-size: 13px; background: #041E42; color: #ffffff; border-radius: 10px; cursor: pointer;">
+              💾 SAVE PRODUCT
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Invoice Modal Overlay (Outside main container to support printing) -->
+  <div id="invoice-modal" class="invoice-modal hidden">
+    <div class="invoice-modal-backdrop" id="invoice-close-backdrop"></div>
+    <div class="invoice-modal-content">
+      <!-- Invoice Container to Print -->
+      <div class="invoice-container" id="invoice-print-area">
+        <div class="invoice-top-container">
+          <div class="invoice-top-left" style="display: flex; align-items: center; gap: 10px;">
+            <img src="logo.png" alt="BANAOKUCH3D" style="height: 38px; width: auto; object-fit: contain;" />
+            <div style="font-family: 'Outfit', sans-serif; font-weight: 900; letter-spacing: 0.14em; font-size: 22px; text-transform: uppercase; color: #111111;">
+              BANAOKUCH3D
+            </div>
+          </div>
+          <div class="invoice-top-right">
+            <div style="font-size: 14px; font-weight: 700; color: #000000; text-align: right; text-transform: uppercase;">
+              Tax Invoice/Bill of Supply/Cash Memo
+            </div>
+            <div style="font-size: 11px; color: #555555; text-align: right;">
+              (Original for Recipient)
+            </div>
+          </div>
+        </div>
+
+        <div class="invoice-sold-billing-shipping-grid">
+          <div class="invoice-sold-by-col">
+            <div style="font-weight: 700; margin-bottom: 4px; font-size: 11px; color: #555555;">Sold By:</div>
+            <div style="font-size: 13px; font-weight: 800; color: #111111; letter-spacing: 0.05em;">BANAOKUCH3D</div>
+          </div>
+          
+          <div class="invoice-address-col">
+            <div style="font-weight: 700; margin-bottom: 4px; font-size: 11px; color: #555555; text-align: right;">Billing Address:</div>
+            <div style="font-size: 11px; line-height: 1.4; text-align: right; color: #222222;">
+              <div class="inv-customer-name" id="inv-billing-name" style="font-weight: 700;">Customer Name</div>
+              <div id="inv-billing-address">Street Address, Zip Code</div>
+              <div style="font-weight: 600; margin-top: 2px;">Mobile: <span id="inv-billing-phone">Phone Number</span></div>
+            </div>
+          </div>
+
+          <div class="invoice-address-col">
+            <div style="font-weight: 700; margin-bottom: 4px; font-size: 11px; color: #555555; text-align: right;">Shipping Address:</div>
+            <div style="font-size: 11px; line-height: 1.4; text-align: right; color: #222222;">
+              <div class="inv-customer-name" id="inv-shipping-name" style="font-weight: 700;">Customer Name</div>
+              <div id="inv-shipping-address">Street Address, Zip Code</div>
+              <div style="font-weight: 600; margin-top: 2px;">Mobile: <span id="inv-shipping-phone">Phone Number</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="invoice-meta-row">
+          <div><strong>Order Number:</strong> <span id="inv-order-id">PO-000000</span></div>
+          <div><strong>Order Date:</strong> <span id="inv-order-date">01/01/2026</span></div>
+          <div><strong>Invoice Date:</strong> <span id="inv-invoice-date">01/01/2026</span></div>
+        </div>
+
+        <div id="inv-sku-banner" style="background: #f0f9ff; border: 1px solid #bae6fd; padding: 8px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase;">🏷️ 3D Logo SKUs:</span>
+            <span id="inv-skus-text" style="font-family: monospace; font-size: 12px; font-weight: 800; color: #0284c7;">BK3D-001</span>
+          </div>
+          <button type="button" id="btn-copy-inv-skus" style="font-size: 10px; font-weight: 700; background: #0284c7; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer;">📋 Copy SKUs</button>
+        </div>
+
+        <div id="inv-offers-banner" style="display: none; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 8px 14px; border-radius: 8px; margin-bottom: 16px; align-items: center; gap: 8px;">
+          <span style="font-size: 11px; font-weight: 800; color: #065f46; text-transform: uppercase;">🔥 Applied Offers:</span>
+          <span id="inv-offers-text" style="font-size: 11px; font-weight: 800; color: #047857;">None</span>
+        </div>
+
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th style="width: 60px;">Sl. No</th>
+              <th>Description</th>
+              <th class="text-right" style="width: 100px;">Unit Price</th>
+              <th class="text-center" style="width: 60px;">Qty</th>
+              <th class="text-right" style="width: 100px;">Total Amount</th>
+            </tr>
+          </thead>
+          <tbody id="invoice-items-body">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+
+        <div class="invoice-total-words-grid">
+          <div class="invoice-words-left">
+            <div><strong>Amount in Words:</strong></div>
+            <div id="inv-words" style="font-style: italic; font-weight: 650; margin-top: 4px; font-size: 11px; text-transform: capitalize;">Seven Thousand Five Hundred and Sixteen Rupees Only</div>
+          </div>
+          <div class="invoice-totals-right">
+            <div class="invoice-total-row">
+              <span>Total:</span>
+              <span id="inv-total" style="font-weight: 900; font-size: 14px;">₹0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="invoice-signatory-row">
+          <div style="font-size: 11px; font-weight: 700; color: #222222; text-align: right;">
+            For BANAOKUCH3D:
+          </div>
+          <div style="margin-top: 50px; border-top: 1px dashed #555555; width: 180px; align-self: flex-end; text-align: center; font-size: 10px; color: #555555; padding-top: 4px; font-weight: 700;">
+            Authorized Signatory
+          </div>
+        </div>
+      </div>
+
+      <div class="invoice-modal-footer">
+        <button type="button" id="btn-print-invoice" class="btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 6px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          Print Invoice
+        </button>
+        <button type="button" id="btn-close-invoice" class="btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banaokuch3D Admin Console Modular JavaScript Architecture -->
+  <script src="js/config.js?v=10"></script>
+  <script src="js/auth.js?v=10"></script>
+  <script src="js/products.js?v=10"></script>
+  <script src="js/orders.js?v=10"></script>
+  <script src="js/analytics.js?v=10"></script>
+  <script src="js/reviews.js?v=10"></script>
+  <script src="js/settings.js?v=10"></script>
+  <script src="js/ui.js?v=10"></script>
+</body>
+</html>
