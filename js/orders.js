@@ -325,8 +325,11 @@ function renderOrders(ordersList, force = false) {
         </div>
       </td>
       <td class="text-right">
-        <button class="btn-secondary btn-view-invoice" style="padding: 6px 12px; font-size: 11px;" data-id="${escapeHTML(order.order_id)}">
+        <button class="btn-secondary btn-view-invoice" style="padding: 6px 12px; font-size: 11px; width: 100%;" data-id="${escapeHTML(order.order_id)}">
           View Invoice
+        </button>
+        <button type="button" class="btn-send-mail" style="padding: 5px 8px; font-size: 10px; font-weight: 700; margin-top: 4px; background: #0f766e; color: #fff; border: none; border-radius: 6px; cursor: pointer; display: block; width: 100%; text-align: center;" data-id="${escapeHTML(order.order_id)}" title="Send Order Confirmation & Invoice Email to Customer">
+          📧 Send Mail
         </button>
         <button type="button" class="btn-resend-confirm" style="padding: 5px 8px; font-size: 10px; font-weight: 700; margin-top: 4px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; display: block; width: 100%; text-align: center;" data-id="${escapeHTML(order.order_id)}" title="Send WhatsApp Order Confirmation Template">
           📩 WA Order Confirmation
@@ -361,6 +364,32 @@ function renderOrders(ordersList, force = false) {
     tr.querySelector('.btn-view-invoice').addEventListener('click', () => {
       openInvoice(order.order_id);
     });
+
+    const sendMailBtn = tr.querySelector('.btn-send-mail');
+    if (sendMailBtn) {
+      sendMailBtn.addEventListener('click', async () => {
+        const origLabel = sendMailBtn.innerText;
+        sendMailBtn.disabled = true;
+        sendMailBtn.innerText = 'Sending...';
+        try {
+          const res = await fetch(`${API_BASE_URL}/admin/orders/${encodeURIComponent(order.order_id)}/send-invoice`, {
+            method: 'POST',
+            headers: getAdminHeaders()
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            showToast(`📧 ${data.message || `Invoice email sent for Order #${order.order_id}!`}`);
+          } else {
+            showToast(`⚠️ Mail failed: ${data.detail || 'Could not send email'}`, 'error');
+          }
+        } catch (err) {
+          showToast(`⚠️ Connection error: ${err.message}`, 'error');
+        } finally {
+          sendMailBtn.disabled = false;
+          sendMailBtn.innerText = origLabel;
+        }
+      });
+    }
 
     tr.querySelector('.btn-resend-confirm').addEventListener('click', async () => {
       try {
