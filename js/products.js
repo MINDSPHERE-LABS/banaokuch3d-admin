@@ -124,7 +124,7 @@ function compressImageToBase64(file, maxWidth = 1000, quality = 0.82) {
   });
 }
 
-// Update target R2 folder badge display in real-time
+// Update target R2 folder badge display in real-time (SKU-based folder organization)
 function updateTargetR2FolderBadge() {
   const badge = document.getElementById('target-r2-folder-badge');
   if (!badge) return;
@@ -132,30 +132,37 @@ function updateTargetR2FolderBadge() {
   const slugVal = (inputSlug && inputSlug.value.trim()) ? inputSlug.value.trim() : '';
   const titleVal = (inputTitle && inputTitle.value.trim()) ? inputTitle.value.trim() : '';
   const folder = skuVal || slugVal || (titleVal ? titleVal.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'products');
-  badge.textContent = `📁 Target: ${folder}/`;
+  badge.textContent = `📁 Target: banaokuch3d/${folder}/`;
 }
 
-// Handle Image Files Uploading to Cloudflare R2 via Backend API
+// Handle Image / GIF / Video Files Uploading to Cloudflare R2 (auto PNG/JPG -> WebP, SKU folder-wise)
 async function handleImageUpload(e) {
   const files = e.target.files;
   if (!files || files.length === 0) return;
 
-  // Determine target folder based on product SKU, slug, or title (e.g. BK3D-001)
+  // Ensure SKU is populated so uploads land cleanly inside banaokuch3d/<SKU>/
+  if (inputSku && !inputSku.value.trim()) {
+    inputSku.value = calculateNextProductSku();
+    updateTargetR2FolderBadge();
+  }
   const skuVal = (inputSku && inputSku.value.trim()) ? inputSku.value.trim() : '';
   const slugVal = (inputSlug && inputSlug.value.trim()) ? inputSlug.value.trim() : '';
   const titleVal = (inputTitle && inputTitle.value.trim()) ? inputTitle.value.trim() : '';
   const targetFolder = skuVal || slugVal || (titleVal ? titleVal.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'products');
 
-  uploadStatusText.innerText = `Uploading ${files.length} file(s) to [${targetFolder}/]...`;
+  uploadStatusText.innerText = `Converting PNG/JPG to WebP & uploading ${files.length} file(s) to [${targetFolder}/]...`;
   uploadStatusText.style.color = "var(--text-muted)";
 
   const newUrls = [];
 
   try {
     for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+      const rawFile = files[i];
+      const preparedFile = typeof convertImageToWebpFile === 'function'
+        ? await convertImageToWebpFile(rawFile)
+        : rawFile;
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', preparedFile);
       formData.append('folder', targetFolder);
 
       try {

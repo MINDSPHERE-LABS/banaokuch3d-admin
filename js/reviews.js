@@ -43,8 +43,11 @@ async function handleReviewImageUpload(e) {
   }
 
   try {
+    const preparedFile = typeof convertImageToWebpFile === 'function'
+      ? await convertImageToWebpFile(file)
+      : file;
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', preparedFile);
     const headers = getAdminHeaders();
     delete headers['Content-Type'];
 

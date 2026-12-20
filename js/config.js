@@ -142,6 +142,76 @@ function isGifUrl(url) {
   return clean.startsWith('data:image/gif') || /\.gif(\?|#|$)/i.test(clean);
 }
 
+/**
+ * Convert PNG / JPG / JPEG files to WebP in the browser before uploading to R2.
+ * Animated GIFs, existing WebP/AVIF images, and videos pass through untouched.
+ */
+function convertImageToWebpFile(file, maxDimension = 1800, quality = 0.86) {
+  return new Promise((resolve) => {
+    if (!file || !file.name) {
+      resolve(file);
+      return;
+    }
+    const lowerName = file.name.toLowerCase();
+    const mime = (file.type || '').toLowerCase();
+    const isPngOrJpg =
+      mime === 'image/png' ||
+      mime === 'image/jpeg' ||
+      mime === 'image/jpg' ||
+      /\.(png|jpe?g)$/i.test(lowerName);
+
+    if (!isPngOrJpg) {
+      resolve(file);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+        if (width > maxDimension || height > maxDimension) {
+          if (width >= height) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, width);
+        canvas.height = Math.max(1, height);
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(
+          (blob) => {
+            URL.revokeObjectURL(objectUrl);
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const baseStem = file.name.replace(/\.[^.]+$/, '') || 'image';
+            resolve(new File([blob], `${baseStem}.webp`, { type: 'image/webp' }));
+          },
+          'image/webp',
+          quality
+        );
+      } catch {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
+}
+
 // Toast notification helper
 function showToast(message) {
   if (!toastEl) return;
