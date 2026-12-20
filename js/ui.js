@@ -94,6 +94,16 @@ function setupEventListeners() {
       } else {
         newCategoryContainer.style.display = 'none';
       }
+
+      if (e.target.value === 'Custom 3D Prints') {
+        if (inputHasCustomOptions) inputHasCustomOptions.checked = true;
+        if (customOptionsExpand) customOptionsExpand.style.display = 'flex';
+        if (inputAllowPhotoUpload) inputAllowPhotoUpload.checked = true;
+        if (sizeVariantsContainer) sizeVariantsContainer.style.display = 'flex';
+        if (sizeVariantsList && sizeVariantsList.children.length === 0 && typeof renderSizeVariantRow === 'function') {
+          renderSizeVariantRow();
+        }
+      }
     });
   }
 

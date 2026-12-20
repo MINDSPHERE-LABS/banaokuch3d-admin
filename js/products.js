@@ -251,7 +251,7 @@ function populateCategoryDropdown(selectedVal = '') {
   ];
 
   const customMerchCats = [
-    "Custom 3D Logo Upload",
+    "Custom 3D Prints",
     "3D Keychains & Badges",
     "Customization"
   ];
@@ -1139,7 +1139,7 @@ async function handleFormSubmit(e) {
       best_seller: Boolean(document.getElementById('best_seller')?.checked),
       published: true,
       pinned_to_top: inputPinnedToTop ? inputPinnedToTop.checked : false,
-      has_custom_options: inputHasCustomOptions ? inputHasCustomOptions.checked : false,
+      has_custom_options: (inputHasCustomOptions ? inputHasCustomOptions.checked : false) || (inputAllowPhotoUpload ? inputAllowPhotoUpload.checked : false) || sizeVariants.length > 0,
       allow_photo_upload: inputAllowPhotoUpload ? inputAllowPhotoUpload.checked : false,
       allow_size_variants: sizeVariants.length > 0 || (inputAllowSizeVariants ? inputAllowSizeVariants.checked : false),
       size_variants: sizeVariants,
