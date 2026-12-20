@@ -386,8 +386,8 @@
 
           <form id="review-create-form" style="display: flex; flex-direction: column; gap: 12px;">
             <div>
-              <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase;">DM Screenshot / Setup Photo (1:1 Card) *</label>
-              <input type="file" id="review-image-file" accept="image/*" style="width: 100%; font-size: 12px; padding: 8px; border: 1px dashed #94a3b8; border-radius: 8px; background: #f8fafc; cursor: pointer;" />
+              <label style="display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase;">DM Screenshot / Setup Photo or GIF (1:1 Card) *</label>
+              <input type="file" id="review-image-file" accept="image/*,.gif,image/gif" style="width: 100%; font-size: 12px; padding: 8px; border: 1px dashed #94a3b8; border-radius: 8px; background: #f8fafc; cursor: pointer;" />
               <div id="review-upload-status" style="font-size: 11px; color: #64748b; margin-top: 4px;">Upload customer DM screenshot or setup photo</div>
               <input type="text" id="review-image-url" placeholder="Or paste image URL (auto-filled after upload)" style="width: 100%; margin-top: 6px; padding: 8px 10px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;" />
               <div id="review-image-preview-wrap" style="display: none; margin-top: 8px; width: 120px; height: 120px; border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; background: #09090b;">
@@ -596,15 +596,19 @@
             </div>
           </div>
 
-          <!-- Section 3: Product Images & Videos Upload & Preview -->
+          <!-- Section 3: Product Images, GIFs & Videos Upload & Preview -->
           <div class="form-section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <h3 style="margin-bottom: 0;">Product Images &amp; Videos</h3>
+              <h3 style="margin-bottom: 0;">Product Images, GIFs &amp; Videos</h3>
               <span id="target-r2-folder-badge" style="font-size: 11px; font-weight: 700; color: #0284c7; background: #e0f2fe; padding: 2px 8px; border-radius: 6px; font-family: monospace;">📁 Target: products/</span>
             </div>
             <div class="form-group">
-              <label for="thumbnail-file">Upload Images or Videos (JPG, PNG, WEBP, MP4, WEBM, MOV) *</label>
-              <input type="file" id="thumbnail-file" accept="image/*,video/*" multiple>
+              <label for="thumbnail-file">Upload Images, GIFs or Videos (JPG, PNG, WEBP, GIF, MP4, WEBM, MOV) *</label>
+              <input type="file" id="thumbnail-file" accept="image/*,.gif,image/gif,video/*" multiple>
+              <div style="display: flex; gap: 8px; margin-top: 8px; align-items: center;">
+                <input type="url" id="media-url-input" placeholder="Or paste high-quality GIF / Image / Video URL" style="flex: 1; font-size: 12px; padding: 8px 10px;">
+                <button type="button" id="btn-add-media-url" class="btn-secondary" style="padding: 8px 12px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;">+ Add URL</button>
+              </div>
               <input type="hidden" id="thumbnail">
               <input type="hidden" id="gallery">
               <div id="upload-status" style="font-size: 10px; color: var(--green); font-weight: 600; margin-top: 4px;"></div>

@@ -47,7 +47,7 @@ function renderFormImagePreviews() {
   if (!currentFormImages || currentFormImages.length === 0) {
     inputThumbnailHidden.value = '';
     inputGalleryHidden.value = '';
-    uploadStatusText.innerText = 'No media attached yet. Select images or videos above.';
+    uploadStatusText.innerText = 'No media attached yet. Select images, GIFs, or videos above.';
     uploadStatusText.style.color = 'var(--text-muted)';
     return;
   }
@@ -62,6 +62,7 @@ function renderFormImagePreviews() {
   currentFormImages.forEach((mediaUrl, idx) => {
     const resolvedUrl = getImageUrl(mediaUrl);
     const isVid = typeof isVideoUrl === 'function' && isVideoUrl(mediaUrl);
+    const isGif = typeof isGifUrl === 'function' && isGifUrl(mediaUrl);
     const card = document.createElement('div');
     card.className = 'preview-thumb-card';
     card.innerHTML = `
@@ -70,7 +71,7 @@ function renderFormImagePreviews() {
         : `<img src="${resolvedUrl}" alt="Product Media ${idx + 1}">`
       }
       <button type="button" class="btn-remove-img" data-index="${idx}" title="Remove this file">✕</button>
-      ${idx === 0 ? `<span class="primary-badge">MAIN</span>` : (isVid ? `<span class="primary-badge" style="background:#7c3aed;">VIDEO</span>` : '')}
+      ${idx === 0 ? `<span class="primary-badge">MAIN</span>` : (isVid ? `<span class="primary-badge" style="background:#7c3aed;">VIDEO</span>` : (isGif ? `<span class="primary-badge" style="background:#0891b2;">GIF</span>` : ''))}
     `;
 
     const removeBtn = card.querySelector('.btn-remove-img');
@@ -202,6 +203,26 @@ async function handleImageUpload(e) {
     uploadStatusText.innerText = "Error uploading file(s).";
     uploadStatusText.style.color = "var(--red)";
   }
+}
+
+function handleAddMediaUrl() {
+  const urlInput = document.getElementById('media-url-input');
+  if (!urlInput) return;
+  const val = urlInput.value.trim();
+  if (!val) {
+    showToast('Please paste an image, GIF, or video URL.');
+    return;
+  }
+  if (!/^https?:\/\//i.test(val) && !val.startsWith('/')) {
+    showToast('URL must start with https:// or /');
+    return;
+  }
+  if (!currentFormImages.includes(val)) {
+    currentFormImages.push(val);
+  }
+  urlInput.value = '';
+  renderFormImagePreviews();
+  showToast('Media URL added to product!');
 }
 
 // Fetch all products from Backend API

@@ -218,6 +218,20 @@ function setupEventListeners() {
 
   inputFile.addEventListener('change', handleImageUpload);
 
+  const btnAddMediaUrl = document.getElementById('btn-add-media-url');
+  const mediaUrlInput = document.getElementById('media-url-input');
+  if (btnAddMediaUrl && typeof handleAddMediaUrl === 'function') {
+    btnAddMediaUrl.addEventListener('click', handleAddMediaUrl);
+  }
+  if (mediaUrlInput && typeof handleAddMediaUrl === 'function') {
+    mediaUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleAddMediaUrl();
+      }
+    });
+  }
+
   const btnOutOfStock = document.getElementById('btn-out-of-stock');
   if (btnOutOfStock) {
     btnOutOfStock.addEventListener('click', () => {

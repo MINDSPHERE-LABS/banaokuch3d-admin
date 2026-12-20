@@ -136,6 +136,12 @@ function isVideoUrl(url) {
   return clean.startsWith('data:video/') || /\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(clean);
 }
 
+function isGifUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  const clean = url.trim().toLowerCase();
+  return clean.startsWith('data:image/gif') || /\.gif(\?|#|$)/i.test(clean);
+}
+
 // Toast notification helper
 function showToast(message) {
   if (!toastEl) return;
