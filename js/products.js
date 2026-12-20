@@ -465,8 +465,12 @@ function renderProducts() {
 
     catProducts.forEach(product => {
       const isOutOfStock = product.stock <= 0;
-      const hasDiscount = Boolean(product.discount_price && product.discount_price < product.price);
-      const discountPercent = hasDiscount ? Math.round(((product.price - product.discount_price) / product.price) * 100) : 0;
+      const rawP = Number(product.price) || 0;
+      const rawD = Number(product.discount_price) || 0;
+      const hasDiscount = Boolean(rawD > 0 && rawP > 0 && rawD !== rawP);
+      const displaySelling = hasDiscount ? Math.min(rawP, rawD) : rawP;
+      const displayOriginal = hasDiscount ? Math.max(rawP, rawD) : rawP;
+      const discountPercent = hasDiscount ? Math.round(((displayOriginal - displaySelling) / displayOriginal) * 100) : 0;
       const skuDisplay = product.SKU || product.sku || 'N/A';
       
       const card = document.createElement('div');
@@ -501,11 +505,11 @@ function renderProducts() {
           <div class="card-info" style="flex-direction: column; align-items: flex-start; gap: 4px;">
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
               ${hasDiscount ? `
-                <span class="card-price" style="font-weight: 800; color: #16a34a; font-size: 13px;">₹${product.discount_price.toLocaleString('en-IN')}</span>
-                <span style="font-size: 11px; text-decoration: line-through; color: #94a3b8;">₹${product.price.toLocaleString('en-IN')}</span>
+                <span class="card-price" style="font-weight: 800; color: #16a34a; font-size: 13px;">₹${displaySelling.toLocaleString('en-IN')}</span>
+                <span style="font-size: 11px; text-decoration: line-through; color: #94a3b8;">₹${displayOriginal.toLocaleString('en-IN')}</span>
                 <span style="font-size: 9px; font-weight: 800; background: #dcfce7; color: #15803d; padding: 1px 5px; border-radius: 4px;">${discountPercent}% OFF</span>
               ` : `
-                <span class="card-price" style="font-weight: 800; font-size: 13px;">₹${product.price.toLocaleString('en-IN')}</span>
+                <span class="card-price" style="font-weight: 800; font-size: 13px;">₹${displaySelling.toLocaleString('en-IN')}</span>
               `}
             </div>
             <span class="card-stock ${isOutOfStock ? 'out-stock' : 'in-stock'}">
