@@ -616,8 +616,8 @@ function resetForm() {
   inputFile.value = '';
   inputThumbnailHidden.value = '';
   inputGalleryHidden.value = '';
-  inputCategory.value = 'Gaming & Esports Logos';
-  populateCategoryDropdown('Gaming & Esports Logos');
+  inputCategory.value = 'Logo Signs';
+  populateCategoryDropdown('Logo Signs');
   if (inputMaterial) inputMaterial.value = '';
   if (inputDimensions) inputDimensions.value = '';
   if (inputPinnedToTop) inputPinnedToTop.checked = false;
@@ -893,7 +893,7 @@ function populateProductForm(product) {
   inputStock.value = product.stock;
   inputProdTime.value = product.production_time;
   inputRating.value = product.rating !== undefined ? product.rating : '5.0';
-  populateCategoryDropdown(product.category || 'Gaming & Esports Logos');
+  populateCategoryDropdown(product.category || 'Logo Signs');
   
   if (inputHasCustomOptions) {
     const hasCustom = Boolean(product.has_custom_options);
