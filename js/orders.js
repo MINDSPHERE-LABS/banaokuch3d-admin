@@ -334,6 +334,9 @@ function renderOrders(ordersList, force = false) {
         <button type="button" class="btn-resend-confirm" style="padding: 5px 8px; font-size: 10px; font-weight: 700; margin-top: 4px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; display: block; width: 100%; text-align: center;" data-id="${escapeHTML(order.order_id)}" title="Send WhatsApp Order Confirmation Template">
           📩 WA Order Confirmation
         </button>
+        <button type="button" class="btn-notify-owner" style="padding: 5px 8px; font-size: 10px; font-weight: 700; margin-top: 4px; background: #16a34a; color: #fff; border: none; border-radius: 6px; cursor: pointer; display: block; width: 100%; text-align: center;" data-id="${escapeHTML(order.order_id)}" title="Send NEW_ORDER WhatsApp alert to your personal number (MOB_NUMBER)">
+          🔔 WA Owner Alert
+        </button>
       </td>
     `;
     
@@ -407,6 +410,32 @@ function renderOrders(ordersList, force = false) {
         showToast(`⚠️ Connection error: ${err.message}`);
       }
     });
+
+    const notifyOwnerBtn = tr.querySelector('.btn-notify-owner');
+    if (notifyOwnerBtn) {
+      notifyOwnerBtn.addEventListener('click', async () => {
+        const origText = notifyOwnerBtn.innerText;
+        notifyOwnerBtn.disabled = true;
+        notifyOwnerBtn.innerText = 'Sending...';
+        try {
+          const res = await fetch(`${API_BASE_URL}/admin/orders/${encodeURIComponent(order.order_id)}/notify-owner`, {
+            method: 'POST',
+            headers: getAdminHeaders()
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            showToast(`🔔 ${data.message || `Owner WhatsApp alert sent for #${order.order_id}!`}`);
+          } else {
+            showToast(`⚠️ Owner alert failed: ${data.detail || 'Could not send alert'}`, 'error');
+          }
+        } catch (err) {
+          showToast(`⚠️ Connection error: ${err.message}`, 'error');
+        } finally {
+          notifyOwnerBtn.disabled = false;
+          notifyOwnerBtn.innerText = origText;
+        }
+      });
+    }
 
     ordersListBody.appendChild(tr);
   });
