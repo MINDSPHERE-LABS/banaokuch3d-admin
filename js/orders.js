@@ -604,41 +604,7 @@ function openInvoice(orderId) {
   const invInvoiceDateEl = document.getElementById('inv-invoice-date');
   if (invInvoiceDateEl) invInvoiceDateEl.innerText = formattedDate;
 
-  // Extract all SKUs for invoice banner
-  const invSkuList = [];
-  if (Array.isArray(order.items)) {
-    order.items.forEach(it => {
-      const s = (it.sku || it.SKU || '').trim();
-      if (s && !invSkuList.includes(s)) invSkuList.push(s);
-    });
-  }
-  const invSkusComma = (order.sku_summary && order.sku_summary.trim())
-    ? order.sku_summary.trim()
-    : (invSkuList.length > 0 ? invSkuList.join(', ') : (order.SKU || order.sku || 'N/A'));
-
-  const invSkusEl = document.getElementById('inv-skus-text');
-  if (invSkusEl) invSkusEl.innerText = invSkusComma;
-
-  const btnCopyInvSkus = document.getElementById('btn-copy-inv-skus');
-  if (btnCopyInvSkus) {
-    btnCopyInvSkus.onclick = () => {
-      navigator.clipboard.writeText(invSkusComma);
-      showToast(`📋 Copied SKUs: ${invSkusComma}`);
-    };
-  }
-
-  // Extract and show applied offers in invoice
   const invOffers = getOrderOffers(order);
-  const invOffersBanner = document.getElementById('inv-offers-banner');
-  const invOffersText = document.getElementById('inv-offers-text');
-  if (invOffersBanner && invOffersText) {
-    if (invOffers.length > 0) {
-      invOffersText.innerText = invOffers.join('  •  ');
-      invOffersBanner.style.display = 'flex';
-    } else {
-      invOffersBanner.style.display = 'none';
-    }
-  }
 
   const itemsBody = document.getElementById('invoice-items-body');
   itemsBody.innerHTML = '';
@@ -658,9 +624,9 @@ function openInvoice(orderId) {
       <td class="text-center">${slNo++}</td>
       <td style="font-weight: 700; color: #111111;">
         ${escapeHTML(item.title)}
-        ${isFree ? `<div style="font-size: 9.5px; color: #047857; font-weight: 800; margin-top: 2px;">🎁 FREE ITEM ${item.offer_applied ? `(${escapeHTML(item.offer_applied)})` : ''}</div>` : ''}
-        ${(item.sku || item.SKU) ? `<div style="font-family: monospace; font-size: 10px; color: #0369a1; font-weight: 700; margin-top: 2px;">SKU: ${escapeHTML(item.sku || item.SKU)}</div>` : ''}
-        ${item.selected_size ? `<div style="font-size: 10px; color: #64748b; font-weight: 600;">Size: ${escapeHTML(item.selected_size)}</div>` : ''}
+        ${isFree ? `<div style="font-size: 9.5px; color: #047857; font-weight: 800; margin-top: 2px;">FREE ITEM ${item.offer_applied ? `(${escapeHTML(item.offer_applied)})` : ''}</div>` : ''}
+        ${(item.sku || item.SKU) ? `<div style="font-family: monospace; font-size: 10px; color: #000000; font-weight: 700; margin-top: 2px;">${escapeHTML(item.sku || item.SKU)}</div>` : ''}
+        ${item.selected_size ? `<div style="font-size: 10px; color: #555555; font-weight: 600;">Size: ${escapeHTML(item.selected_size)}</div>` : ''}
       </td>
       <td class="text-right">${isFree ? '<span style="color: #047857; font-weight: 800;">FREE</span>' : `₹${rate.toLocaleString('en-IN')}`}</td>
       <td class="text-center">${qty}</td>
@@ -669,7 +635,27 @@ function openInvoice(orderId) {
     itemsBody.appendChild(row);
   });
 
-  const delivery = Math.max(0, order.grand_total - itemsSubtotal);
+  const explicitDelivery = typeof order.delivery_charge === 'number' ? Math.max(0, order.delivery_charge) : null;
+  const codFee = Number(order.cod_fee || 0);
+  const delivery = explicitDelivery !== null ? explicitDelivery : Math.max(0, order.grand_total - itemsSubtotal - codFee);
+  const offerDiscount = Math.max(0, itemsSubtotal + delivery + codFee - Number(order.grand_total || 0));
+
+  if (offerDiscount > 0 || invOffers.length > 0) {
+    const offerRow = document.createElement('tr');
+    const offerDetailsText = invOffers.length > 0 ? invOffers.map(o => escapeHTML(o)).join(' &bull; ') : 'Instant Offer Discount';
+    const discountStr = offerDiscount > 0 ? `-₹${offerDiscount.toLocaleString('en-IN')}` : 'Applied';
+    offerRow.innerHTML = `
+      <td class="text-center">${slNo++}</td>
+      <td style="color: #111111;">
+        <div style="font-weight: 700;">Offer Applied</div>
+        <div style="font-size: 9.5px; color: #333333; margin-top: 2px;">${offerDetailsText}</div>
+      </td>
+      <td class="text-right" style="font-weight: 700;">${discountStr}</td>
+      <td class="text-center">—</td>
+      <td class="text-right" style="font-weight: 700;">${offerDiscount > 0 ? discountStr : '₹0'}</td>
+    `;
+    itemsBody.appendChild(offerRow);
+  }
 
   if (delivery > 0) {
     const row = document.createElement('tr');
@@ -677,8 +663,20 @@ function openInvoice(orderId) {
       <td class="text-center">${slNo++}</td>
       <td style="font-style: italic; color: #555555;">Shipping Charges</td>
       <td class="text-right">₹${delivery.toLocaleString('en-IN')}</td>
-      <td class="text-center"> </td>
+      <td class="text-center">—</td>
       <td class="text-right">₹${delivery.toLocaleString('en-IN')}</td>
+    `;
+    itemsBody.appendChild(row);
+  }
+
+  if (codFee > 0) {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td class="text-center">${slNo++}</td>
+      <td style="color: #333333;">Cash on Delivery Fee</td>
+      <td class="text-right">₹${codFee.toLocaleString('en-IN')}</td>
+      <td class="text-center">—</td>
+      <td class="text-right">₹${codFee.toLocaleString('en-IN')}</td>
     `;
     itemsBody.appendChild(row);
   }

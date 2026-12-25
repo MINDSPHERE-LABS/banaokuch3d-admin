@@ -745,20 +745,12 @@
     <div class="invoice-modal-content">
       <!-- Invoice Container to Print -->
       <div class="invoice-container" id="invoice-print-area">
-        <div class="invoice-top-container">
-          <div class="invoice-top-left" style="display: flex; align-items: center; gap: 10px;">
-            <img src="logo.png" alt="BANAOKUCH3D" style="height: 38px; width: auto; object-fit: contain;" />
-            <div style="font-family: 'Outfit', sans-serif; font-weight: 900; letter-spacing: 0.14em; font-size: 22px; text-transform: uppercase; color: #111111;">
-              BANAOKUCH3D
-            </div>
+        <div class="invoice-top-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+          <div style="font-size: 20px; font-weight: 900; color: #000000; letter-spacing: 0.14em; text-transform: uppercase;">
+            INVOICE
           </div>
-          <div class="invoice-top-right">
-            <div style="font-size: 14px; font-weight: 700; color: #000000; text-align: right; text-transform: uppercase;">
-              Tax Invoice/Bill of Supply/Cash Memo
-            </div>
-            <div style="font-size: 11px; color: #555555; text-align: right;">
-              (Original for Recipient)
-            </div>
+          <div style="font-size: 11px; color: #555555; margin-top: 2px;">
+            (Original for Recipient)
           </div>
         </div>
 
@@ -791,19 +783,6 @@
           <div><strong>Order Number:</strong> <span id="inv-order-id">PO-000000</span></div>
           <div><strong>Order Date:</strong> <span id="inv-order-date">01/01/2026</span></div>
           <div><strong>Invoice Date:</strong> <span id="inv-invoice-date">01/01/2026</span></div>
-        </div>
-
-        <div id="inv-sku-banner" style="background: #f0f9ff; border: 1px solid #bae6fd; padding: 8px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase;">🏷️ 3D Logo SKUs:</span>
-            <span id="inv-skus-text" style="font-family: monospace; font-size: 12px; font-weight: 800; color: #0284c7;">BK3D-001</span>
-          </div>
-          <button type="button" id="btn-copy-inv-skus" style="font-size: 10px; font-weight: 700; background: #0284c7; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer;">📋 Copy SKUs</button>
-        </div>
-
-        <div id="inv-offers-banner" style="display: none; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 8px 14px; border-radius: 8px; margin-bottom: 16px; align-items: center; gap: 8px;">
-          <span style="font-size: 11px; font-weight: 800; color: #065f46; text-transform: uppercase;">🔥 Applied Offers:</span>
-          <span id="inv-offers-text" style="font-size: 11px; font-weight: 800; color: #047857;">None</span>
         </div>
 
         <table class="invoice-table">
@@ -858,7 +837,7 @@
   <script src="js/config.js?v=13"></script>
   <script src="js/auth.js?v=13"></script>
   <script src="js/products.js?v=14"></script>
-  <script src="js/orders.js?v=13"></script>
+  <script src="js/orders.js?v=14"></script>
   <script src="js/analytics.js?v=13"></script>
   <script src="js/reviews.js?v=13"></script>
   <script src="js/settings.js?v=13"></script>
