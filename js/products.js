@@ -552,7 +552,7 @@ function renderProducts() {
       
       card.querySelector('.copy-link')?.addEventListener('click', (e) => {
         e.stopPropagation();
-        const link = `https://www.banaokuch3d.com/?product=${product.slug}`;
+        const link = `https://banaokuch3d.in/product/${product.slug}`;
         navigator.clipboard.writeText(link);
         showToast(`🔗 Copied link for "${product.title}"!`);
       });
