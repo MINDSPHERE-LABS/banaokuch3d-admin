@@ -256,6 +256,9 @@ function populateCategoryDropdown(selectedVal = '') {
   if (!select) return;
 
   const featuredCats = [
+    "Logo Signs",
+    "Anime Figures",
+    "Props",
     "Light Lamp",
     "Special Edition",
     "Anime"
