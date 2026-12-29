@@ -3,15 +3,40 @@
 const hostname = window.location.hostname || 'localhost';
 const isLocal = hostname === 'localhost' || hostname === '127.0.0.1' || /^192\.168\./.test(hostname) || /^10\./.test(hostname);
 
-// --- Backend URLs ---
-const PRODUCTION_BACKEND = 'https://banaokuch3d-backend.onrender.com';
+// --- Dual-Backend Failover ---
+// PRIMARY: Render.com (cloud hosting)
+// FALLBACK: Cloudflare Tunnel (Termux mobile server)
+const PRIMARY_BACKEND = 'https://banaokuch3d-backend.onrender.com';
+const FALLBACK_BACKEND = 'https://bk3d-api.makewithmojo.com';
 const LOCAL_BACKEND = `http://${hostname}:8000`;
 
-let BACKEND_BASE = isLocal ? LOCAL_BACKEND : PRODUCTION_BACKEND;
+let BACKEND_BASE = isLocal ? LOCAL_BACKEND : PRIMARY_BACKEND;
 let API_BASE_URL = `${BACKEND_BASE}/api`;
 let HEALTH_URL = `${BACKEND_BASE}/health`;
 
+// Silent health check: if Render primary is down, auto-switch to mobile fallback
 let _backendReady = Promise.resolve();
+if (!isLocal) {
+  _backendReady = (async () => {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 4000);
+      const res = await fetch(`${PRIMARY_BACKEND}/health`, {
+        method: 'HEAD',
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      clearTimeout(timeout);
+      if (!res.ok) throw new Error(`Health check returned ${res.status}`);
+      console.log('[Banaokuch3D Admin] Using primary backend (Render):', PRIMARY_BACKEND);
+    } catch {
+      BACKEND_BASE = FALLBACK_BACKEND;
+      API_BASE_URL = `${FALLBACK_BACKEND}/api`;
+      HEALTH_URL = `${FALLBACK_BACKEND}/health`;
+      console.warn('[Banaokuch3D Admin] Primary Render unreachable, using mobile fallback:', FALLBACK_BACKEND);
+    }
+  })();
+}
 
 function getAdminHeaders() {
   const token = sessionStorage.getItem('banaokuch3d_admin_token') || sessionStorage.getItem('bk3d_admin_token') || '';

@@ -69,7 +69,10 @@ async function checkApiHealth() {
   try {
     const res = await fetch(HEALTH_URL);
     if (res.ok) {
-      apiStatusText.innerText = "FastAPI is online & responsive";
+      const usingMobileFallback = !isLocal && typeof FALLBACK_BACKEND !== 'undefined' && BACKEND_BASE === FALLBACK_BACKEND;
+      apiStatusText.innerText = usingMobileFallback
+        ? "Mobile fallback backend online"
+        : "FastAPI is online & responsive";
       statusDot.className = "status-dot green";
     } else {
       throw new Error();
