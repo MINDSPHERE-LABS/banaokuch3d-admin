@@ -105,6 +105,7 @@ const settingsForm = document.getElementById('settings-form');
 const inputSettingsThreshold = document.getElementById('settings-threshold');
 const inputSettingsCharge = document.getElementById('settings-charge');
 const inputSettingsCodFee = document.getElementById('settings-cod-fee');
+const inputSettingsPrepaidDiscount = document.getElementById('settings-prepaid-discount');
 const inputSettingsCod = document.getElementById('settings-cod');
 const inputSettingsUpi = document.getElementById('settings-upi');
 
