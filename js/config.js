@@ -38,8 +38,39 @@ if (!isLocal) {
   })();
 }
 
+const ADMIN_TOKEN_KEYS = ['banaokuch3d_admin_token', 'bk3d_admin_token'];
+
+function getAdminToken() {
+  for (const key of ADMIN_TOKEN_KEYS) {
+    const val = localStorage.getItem(key);
+    if (val) return val;
+  }
+  for (const key of ADMIN_TOKEN_KEYS) {
+    const val = sessionStorage.getItem(key);
+    if (val) {
+      setAdminToken(val);
+      return val;
+    }
+  }
+  return '';
+}
+
+function setAdminToken(token) {
+  for (const key of ADMIN_TOKEN_KEYS) {
+    localStorage.setItem(key, token);
+    sessionStorage.removeItem(key);
+  }
+}
+
+function clearAdminToken() {
+  for (const key of ADMIN_TOKEN_KEYS) {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
+}
+
 function getAdminHeaders() {
-  const token = sessionStorage.getItem('banaokuch3d_admin_token') || sessionStorage.getItem('bk3d_admin_token') || '';
+  const token = getAdminToken();
   const headers = {
     'Content-Type': 'application/json'
   };

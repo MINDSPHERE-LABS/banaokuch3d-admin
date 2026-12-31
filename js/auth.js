@@ -1,7 +1,7 @@
 // Banaokuch3D Admin - Authentication & Guard
 
 async function checkAdminAuthentication() {
-  const token = sessionStorage.getItem('banaokuch3d_admin_token') || sessionStorage.getItem('bk3d_admin_token');
+  const token = getAdminToken();
   if (!token) {
     showAdminLoginScreen();
     return;
@@ -11,7 +11,14 @@ async function checkAdminAuthentication() {
     const res = await fetch(`${API_BASE_URL}/admin/me`, {
       headers: getAdminHeaders()
     });
-    if (!res.ok) throw new Error("Invalid session");
+    if (res.status === 401 || res.status === 403) {
+      clearAdminToken();
+      showAdminLoginScreen();
+      return;
+    }
+    if (!res.ok) {
+      throw new Error(`Session check failed with status ${res.status}`);
+    }
     const data = await res.json();
     
     hideAdminLoginScreen(data.admin?.name || data.admin?.email || "Store Admin");
@@ -20,9 +27,10 @@ async function checkAdminAuthentication() {
     if (typeof loadReviews === 'function') loadReviews(false);
     startGlobalLiveVisitorsPolling();
   } catch (err) {
-    sessionStorage.removeItem('banaokuch3d_admin_token');
-    sessionStorage.removeItem('bk3d_admin_token');
-    showAdminLoginScreen();
+    console.warn("Admin session check failed without auth rejection:", err);
+    if (typeof showToast === 'function') {
+      showToast("Backend temporarily unreachable — keeping your session.");
+    }
   }
 }
 
@@ -70,8 +78,7 @@ async function handleAdminLoginSubmit(e) {
       throw new Error(data.detail || "Authentication failed.");
     }
 
-    sessionStorage.setItem('banaokuch3d_admin_token', data.token);
-    sessionStorage.setItem('bk3d_admin_token', data.token);
+    setAdminToken(data.token);
     hideAdminLoginScreen(data.user?.name || data.user?.email || "Store Admin");
     showToast("Logged into Admin Console!");
 
@@ -93,8 +100,7 @@ async function handleAdminLoginSubmit(e) {
 }
 
 function handleAdminLogout() {
-  sessionStorage.removeItem('banaokuch3d_admin_token');
-  sessionStorage.removeItem('bk3d_admin_token');
+  clearAdminToken();
   stopOrdersAutoRefresh();
   stopAnalyticsAutoRefresh();
   stopGlobalLiveVisitorsPolling();

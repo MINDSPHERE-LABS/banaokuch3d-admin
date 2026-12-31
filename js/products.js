@@ -166,7 +166,7 @@ async function handleImageUpload(e) {
       formData.append('folder', targetFolder);
 
       try {
-        const token = sessionStorage.getItem('banaokuch3d_admin_token') || sessionStorage.getItem('bk3d_admin_token') || '';
+        const token = getAdminToken();
         const res = await fetch(`${API_BASE_URL}/upload?folder=${encodeURIComponent(targetFolder)}`, {
           method: 'POST',
           headers: {

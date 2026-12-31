@@ -2,9 +2,12 @@
 
 // Initialize Console on DOM ready
 document.addEventListener('DOMContentLoaded', async () => {
+  setupEventListeners();
+  if (!getAdminToken()) {
+    showAdminLoginScreen();
+  }
   await _backendReady;
   checkApiHealth();
-  setupEventListeners();
   checkAdminAuthentication();
 });
 
