@@ -130,7 +130,7 @@ function renderUsers(usersList) {
 
   usersList.forEach(user => {
     const tr = document.createElement('tr');
-    const displayId = user.id ? `USR-${user.id.slice(-6).toUpperCase()}` : 'USR-000';
+    const displayId = user.customer_id || (user.phone && user.phone !== 'N/A' ? user.phone : (user.id ? `USR-${user.id.slice(-6).toUpperCase()}` : 'USR-000'));
     const formattedDate = user.created_at
       ? new Date(user.created_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })
       : 'N/A';
@@ -169,6 +169,7 @@ function handleUserSearch(e) {
     renderUsers(users);
   } else {
     const filtered = users.filter(u => 
+      (u.customer_id && u.customer_id.toLowerCase().includes(query)) ||
       (u.id && u.id.toLowerCase().includes(query)) ||
       (u.name && u.name.toLowerCase().includes(query)) ||
       (u.phone && u.phone.toLowerCase().includes(query)) ||

@@ -807,7 +807,7 @@ function handleExportCustomersExcel() {
       : '';
 
     rows.push([
-      u.id || u._id || '',
+      u.customer_id || u.phone || u.id || '',
       u.name || 'Guest',
       u.phone || '',
       u.email || '',
