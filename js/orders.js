@@ -140,7 +140,13 @@ function renderOrders(ordersList, force = false) {
     const statusOptions = ['Processing', 'Dispatched', 'Shipped', 'Delivered', 'Cancelled', 'Pending Payment', 'Paid'];
     const currentStatusClass = getOrderStatusClass(currentStatus);
 
-    const rawPayStatus = (order.payment_status || (order.payment_method === 'Cash on Delivery' ? 'pending' : (order.status === 'Processing' || order.status === 'Paid' ? 'paid' : 'pending'))).toLowerCase();
+    const isCodOrder = (order.payment_method || '').toLowerCase().includes('cash') || (order.payment_method || '').toLowerCase() === 'cod';
+    const rawPayStatus = (
+      order.payment_status ||
+      (isCodOrder
+        ? (order.status === 'Delivered' || order.status === 'Paid' ? 'paid' : 'pending')
+        : (order.status === 'Processing' || order.status === 'Paid' ? 'paid' : 'pending'))
+    ).toLowerCase();
     
     let payBadgeClass = 'payment-badge-pending';
     let payBadgeText = 'PENDING ⏳';
