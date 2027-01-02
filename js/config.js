@@ -162,6 +162,7 @@ const inputPinnedToTop = document.getElementById('pinned_to_top');
 const inputHasCustomOptions = document.getElementById('has_custom_options');
 const customOptionsExpand = document.getElementById('custom-options-expand');
 const inputAllowPhotoUpload = document.getElementById('allow_photo_upload');
+const inputAllowCustomText = document.getElementById('allow_custom_text');
 const inputAllowSizeVariants = document.getElementById('allow_size_variants');
 const sizeVariantsContainer = document.getElementById('size-variants-container');
 const sizeVariantsList = document.getElementById('size-variants-list');

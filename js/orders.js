@@ -174,6 +174,7 @@ function renderOrders(ordersList, force = false) {
               ` : ''}
               ${(item.sku || item.SKU) ? `<span style="font-family: monospace; font-size: 9.5px; font-weight: 800; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 1px 5px; border-radius: 4px; display: inline-block; width: fit-content; margin-top: 1px;">🏷️ SKU: ${escapeHTML(item.sku || item.SKU)}</span>` : ''}
               ${item.selected_size ? `<span style="font-size: 9.5px; color: #0284c7; font-weight: 800;">📐 Size: ${escapeHTML(item.selected_size)}</span>` : ''}
+              ${item.custom_text ? `<span style="font-size: 9.5px; color: #0f766e; font-weight: 800; background: #f0fdfa; border: 1px solid #99f6e4; padding: 1px 5px; border-radius: 4px; display: inline-block; width: fit-content; margin-top: 1px; white-space: pre-wrap;">✍️ Print Name(s): ${escapeHTML(item.custom_text)}</span>` : ''}
               ${item.custom_photo ? `
                 <div style="display: flex; gap: 4px; align-items: center; margin-top: 2px;">
                   <a href="${getImageUrl(item.custom_photo)}" target="_blank" style="font-size: 9px; color: #041e42; font-weight: 800; text-decoration: none; background: #e0f2fe; padding: 2px 6px; border-radius: 4px; border: 1px solid #bae6fd;">👁️ View Photo</a>
@@ -633,6 +634,7 @@ function openInvoice(orderId) {
         ${isFree ? `<div style="font-size: 9.5px; color: #047857; font-weight: 800; margin-top: 2px;">FREE ITEM ${item.offer_applied ? `(${escapeHTML(item.offer_applied)})` : ''}</div>` : ''}
         ${(item.sku || item.SKU) ? `<div style="font-family: monospace; font-size: 10px; color: #000000; font-weight: 700; margin-top: 2px;">${escapeHTML(item.sku || item.SKU)}</div>` : ''}
         ${item.selected_size ? `<div style="font-size: 10px; color: #555555; font-weight: 600;">Size: ${escapeHTML(item.selected_size)}</div>` : ''}
+        ${item.custom_text ? `<div style="font-size: 10px; color: #111111; font-weight: 700; margin-top: 2px;">Print Name(s): ${escapeHTML(item.custom_text)}</div>` : ''}
       </td>
       <td class="text-right">${isFree ? '<span style="color: #047857; font-weight: 800;">FREE</span>' : `₹${rate.toLocaleString('en-IN')}`}</td>
       <td class="text-center">${qty}</td>

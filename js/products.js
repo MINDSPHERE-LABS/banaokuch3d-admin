@@ -9,8 +9,8 @@ function renderSizeVariantRow(name = '', price = '', originalPrice = '') {
   row.style.alignItems = 'center';
   row.innerHTML = `
     <input type="text" class="variant-name-input" placeholder="Size / Dimension (e.g. 30 x 4 x 12 cm)" value="${escapeHTML(name)}" style="flex: 2; padding: 6px 8px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 6px;">
-    <input type="number" class="variant-original-price-input" min="0" step="1" placeholder="Actual Price (₹)" value="${originalPrice ?? ''}" style="flex: 1; padding: 6px 8px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 6px;">
-    <input type="number" class="variant-price-input" min="0" step="1" placeholder="Discount Price (₹)" value="${price ?? ''}" style="flex: 1; padding: 6px 8px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 6px;">
+    <input type="number" class="variant-original-price-input" min="0" step="1" placeholder="MRP / Actual (₹)" value="${originalPrice ?? ''}" style="flex: 1; padding: 6px 8px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 6px;">
+    <input type="number" class="variant-price-input" min="0" step="1" placeholder="Selling Price (₹)" value="${price ?? ''}" style="flex: 1; padding: 6px 8px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 6px;">
     <button type="button" class="btn-remove-variant" style="background: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; padding: 4px 8px; border-radius: 6px; font-size: 10px; cursor: pointer; font-weight: 700;">✕</button>
   `;
   row.querySelector('.btn-remove-variant').addEventListener('click', () => row.remove());
@@ -661,6 +661,7 @@ function resetForm() {
   if (inputHasCustomOptions) inputHasCustomOptions.checked = false;
   if (customOptionsExpand) customOptionsExpand.style.display = 'none';
   if (inputAllowPhotoUpload) inputAllowPhotoUpload.checked = false;
+  if (inputAllowCustomText) inputAllowCustomText.checked = false;
   if (inputAllowSizeVariants) inputAllowSizeVariants.checked = false;
   const sizeOptionsWrapper = document.getElementById('size-options-wrapper');
   if (sizeOptionsWrapper) sizeOptionsWrapper.style.display = 'flex';
@@ -907,6 +908,14 @@ function populateProductForm(product) {
   if (inputBestSeller) inputBestSeller.checked = Boolean(product.best_seller);
   if (inputAllowPhotoUpload) {
     inputAllowPhotoUpload.checked = Boolean(product.allow_photo_upload);
+  }
+  if (inputAllowCustomText) {
+    const hasCustomText = product.allow_custom_text === true || (product.allow_custom_text === undefined && /custom\s+names?/i.test(product.title || ''));
+    inputAllowCustomText.checked = hasCustomText;
+    if (hasCustomText && inputHasCustomOptions) {
+      inputHasCustomOptions.checked = true;
+      if (customOptionsExpand) customOptionsExpand.style.display = 'flex';
+    }
   }
   if (inputAllowSizeVariants) {
     const hasSizes = product.allow_size_variants !== false;
@@ -1174,8 +1183,9 @@ async function handleFormSubmit(e) {
       best_seller: Boolean(document.getElementById('best_seller')?.checked),
       published: true,
       pinned_to_top: inputPinnedToTop ? inputPinnedToTop.checked : false,
-      has_custom_options: (inputHasCustomOptions ? inputHasCustomOptions.checked : false) || (inputAllowPhotoUpload ? inputAllowPhotoUpload.checked : false) || sizeVariants.length > 0,
+      has_custom_options: (inputHasCustomOptions ? inputHasCustomOptions.checked : false) || (inputAllowPhotoUpload ? inputAllowPhotoUpload.checked : false) || (inputAllowCustomText ? inputAllowCustomText.checked : false) || sizeVariants.length > 0,
       allow_photo_upload: inputAllowPhotoUpload ? inputAllowPhotoUpload.checked : false,
+      allow_custom_text: inputAllowCustomText ? inputAllowCustomText.checked : false,
       allow_size_variants: sizeVariants.length > 0 || (inputAllowSizeVariants ? inputAllowSizeVariants.checked : false),
       size_variants: sizeVariants,
       allow_quantity: inputAllowQuantity ? inputAllowQuantity.checked : true,
