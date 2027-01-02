@@ -232,10 +232,16 @@ function handleAddMediaUrl() {
   showToast('Media URL added to product!');
 }
 
-// Fetch all products from Backend API
+// Fetch all products from Backend API (including hidden products for admin console)
 async function loadProducts() {
   try {
-    const res = await fetch(`${API_BASE_URL}/products?limit=500`);
+    let res = await fetch(`${API_BASE_URL}/admin/products?limit=500`, {
+      headers: getAdminHeaders(),
+      cache: 'no-store'
+    });
+    if (res.status === 404) {
+      res = await fetch(`${API_BASE_URL}/products?limit=500`, { cache: 'no-store' });
+    }
     if (!res.ok) throw new Error("Could not load products");
     products = await res.json();
     populateCategoryDropdown();
@@ -245,6 +251,31 @@ async function loadProducts() {
     showToast("Error loading catalog.");
     productsView.classList.add('hidden');
     if (emptyState) emptyState.classList.remove('hidden');
+  }
+}
+
+async function handleToggleProductVisibility(productId, currentlyPublished) {
+  const nextPublished = !currentlyPublished;
+  try {
+    const res = await fetch(`${API_BASE_URL}/products/${productId}`, {
+      method: 'PUT',
+      headers: getAdminHeaders(),
+      body: JSON.stringify({ published: nextPublished })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Failed to update product visibility');
+    }
+    const updated = await res.json();
+    const target = products.find(p => (p.id || p._id) === productId);
+    if (target) {
+      target.published = updated.published !== undefined ? updated.published : nextPublished;
+    }
+    renderProducts();
+    showToast(nextPublished ? '👁️ Product is now visible on storefront!' : '🙈 Product hidden from storefront.');
+  } catch (err) {
+    console.error('Toggle visibility error:', err);
+    showToast(`Error: ${err.message}`, 'error');
   }
 }
 
@@ -503,12 +534,13 @@ function renderProducts() {
       const displayOriginal = hasDiscount ? Math.max(rawP, rawD) : rawP;
       const discountPercent = hasDiscount ? Math.round(((displayOriginal - displaySelling) / displayOriginal) * 100) : 0;
       const skuDisplay = product.SKU || product.sku || 'N/A';
+      const isPublished = product.published !== false;
       
       const card = document.createElement('div');
-      card.className = 'product-card';
+      card.className = isPublished ? 'product-card' : 'product-card product-hidden';
       card.innerHTML = `
         <div class="card-media">
-          ${product.pinned_to_top ? `<span class="card-badge" style="background:#0f172a; color:#ffffff; font-weight:800;">📌 Pinned</span>` : (product.best_seller ? `<span class="card-badge" style="background:#f59e0b; color:#111827; font-weight:800;">⭐ Best Seller</span>` : (hasDiscount ? `<span class="card-badge" style="background:#dc2626; color:#ffffff;">${discountPercent}% OFF</span>` : (product.new_arrival ? `<span class="card-badge">New</span>` : '')))}
+          ${!isPublished ? `<span class="card-badge" style="background:#334155; color:#ffffff; font-weight:800;">🙈 Hidden</span>` : (product.pinned_to_top ? `<span class="card-badge" style="background:#0f172a; color:#ffffff; font-weight:800;">📌 Pinned</span>` : (product.best_seller ? `<span class="card-badge" style="background:#f59e0b; color:#111827; font-weight:800;">⭐ Best Seller</span>` : (hasDiscount ? `<span class="card-badge" style="background:#dc2626; color:#ffffff;">${discountPercent}% OFF</span>` : (product.new_arrival ? `<span class="card-badge">New</span>` : ''))))}
           ${(typeof isVideoUrl === 'function' && isVideoUrl(product.thumbnail))
             ? `<video src="${getImageUrl(product.thumbnail)}" muted loop playsinline autoplay style="width:100%;height:100%;object-fit:cover;background:#000;"></video>`
             : `<img src="${getImageUrl(product.thumbnail)}" alt="${escapeHTML(product.title)}">`
@@ -516,6 +548,7 @@ function renderProducts() {
           
           <!-- Hover actions -->
           <div class="card-actions">
+            <button class="action-btn toggle-publish ${isPublished ? '' : 'is-hidden'}" data-id="${product.id || product._id}" title="${isPublished ? 'Hide product from storefront' : 'Show product on storefront'}">${isPublished ? '🙈 Hide' : '👁️ Show'}</button>
             <button class="action-btn copy-link" data-slug="${product.slug}" style="background: #0284c7; color: white;">🔗 Link</button>
             <button class="action-btn duplicate" data-id="${product.id || product._id}">📋 Copy</button>
             <button class="action-btn edit" data-id="${product.id || product._id}">Edit</button>
@@ -550,6 +583,10 @@ function renderProducts() {
         </div>
       `;
       
+      card.querySelector('.toggle-publish')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleToggleProductVisibility(product.id || product._id, isPublished);
+      });
       card.querySelector('.copy-link')?.addEventListener('click', (e) => {
         e.stopPropagation();
         const link = `https://banaokuch3d.in/product/${product.slug}`;
@@ -673,6 +710,8 @@ function resetForm() {
   if (availableSizesInput) availableSizesInput.value = '';
   if (sizeVariantsContainer) sizeVariantsContainer.style.display = 'flex';
   if (sizeVariantsList) sizeVariantsList.innerHTML = '';
+  const inputHideFromStorefront = document.getElementById('hide_from_storefront');
+  if (inputHideFromStorefront) inputHideFromStorefront.checked = false;
   if (inputAllowQuantity) inputAllowQuantity.checked = true;
   if (inputDisableCod) inputDisableCod.checked = false;
   currentFormImages = [];
@@ -906,6 +945,8 @@ function populateProductForm(product) {
   }
   const inputBestSeller = document.getElementById('best_seller');
   if (inputBestSeller) inputBestSeller.checked = Boolean(product.best_seller);
+  const inputHideFromStorefront = document.getElementById('hide_from_storefront');
+  if (inputHideFromStorefront) inputHideFromStorefront.checked = product.published === false;
   if (inputAllowPhotoUpload) {
     inputAllowPhotoUpload.checked = Boolean(product.allow_photo_upload);
   }
@@ -1181,7 +1222,7 @@ async function handleFormSubmit(e) {
       featured: true,
       new_arrival: true,
       best_seller: Boolean(document.getElementById('best_seller')?.checked),
-      published: true,
+      published: !Boolean(document.getElementById('hide_from_storefront')?.checked),
       pinned_to_top: inputPinnedToTop ? inputPinnedToTop.checked : false,
       has_custom_options: (inputHasCustomOptions ? inputHasCustomOptions.checked : false) || (inputAllowPhotoUpload ? inputAllowPhotoUpload.checked : false) || (inputAllowCustomText ? inputAllowCustomText.checked : false) || sizeVariants.length > 0,
       allow_photo_upload: inputAllowPhotoUpload ? inputAllowPhotoUpload.checked : false,

@@ -280,6 +280,34 @@ button {
   background-color: #115e59;
 }
 
+.action-btn.toggle-publish {
+  background-color: #475569;
+  color: #ffffff;
+  border: 1px solid #334155;
+}
+
+.action-btn.toggle-publish:hover {
+  background-color: #334155;
+}
+
+.action-btn.toggle-publish.is-hidden {
+  background-color: #16a34a;
+  color: #ffffff;
+  border: 1px solid #15803d;
+}
+
+.action-btn.toggle-publish.is-hidden:hover {
+  background-color: #15803d;
+}
+
+.product-card.product-hidden {
+  opacity: 0.78;
+  border: 1px dashed #94a3b8;
+  padding: 6px;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
 /* Card details styling */
 .card-details {
   padding: 12px 0 4px;
